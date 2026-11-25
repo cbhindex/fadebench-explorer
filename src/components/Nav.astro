@@ -1,0 +1,114 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { bibtex } from '../content/copy';
+
+const base = import.meta.env.BASE_URL;
+const site = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'site.json'), 'utf8'));
+const bib = bibtex(site);
+---
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="FadeBench, back to top">
+      <img src={`${base}favicon.svg`} width="22" height="22" alt="" />
+      <span>FadeBench</span>
+    </a>
+    <nav aria-label="Main">
+      <a class="nav-link" href="#results" data-scroll>Results</a>
+      <span class="nav-link off" aria-disabled="true" title="Available on publication">Paper</span>
+      <span class="nav-link off" aria-disabled="true" title="Available on publication">Code</span>
+      <span class="nav-link off" aria-disabled="true" title="Available on publication">Data</span>
+      <button class="nav-link cite" popovertarget="cite-pop">Cite</button>
+    </nav>
+  </div>
+</header>
+
+<div id="cite-pop" popover class="cite-pop">
+  <p class="small muted">BibTeX</p>
+  <pre id="bibtex">{bib}</pre>
+  <button class="pill" id="copy-bib" type="button">Copy BibTeX</button>
+</div>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: rgba(250, 250, 250, 0.86);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  :global(.scrolled) .nav {
+    border-bottom-color: var(--line);
+  }
+  .nav-in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    font-weight: 650;
+    font-size: 16.5px;
+    letter-spacing: -0.01em;
+  }
+  .brand:hover {
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-link {
+    border: 0;
+    background: transparent;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  a.nav-link:hover,
+  button.nav-link:hover {
+    background: #efeff1;
+    text-decoration: none;
+  }
+  .off {
+    color: #a3a5ab;
+    cursor: not-allowed;
+  }
+  .cite-pop {
+    position: fixed;
+    inset: calc(var(--nav-h) + 8px) var(--gutter) auto auto;
+    margin: 0;
+    width: min(620px, calc(100vw - 32px));
+    max-width: none;
+  }
+  pre {
+    margin: 10px 0 14px;
+    padding: 12px;
+    background: #f4f4f5;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 560px) {
+    .nav-link {
+      padding: 6px 7px;
+      font-size: 13px;
+    }
+    .brand span {
+      display: none;
+    }
+  }
+</style>

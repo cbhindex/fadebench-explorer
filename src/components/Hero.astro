@@ -1,0 +1,541 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { hero } from '../content/copy';
+
+const base = import.meta.env.BASE_URL;
+const data = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'rois.json'), 'utf8'));
+const conditions: { id: string; label: string; color: string }[] = data.conditions;
+const leftChoices = conditions.filter((c) => c.id !== 'desres');
+const rois: { id: string; label: string; group: string; cohort: number; quartile: string }[] = data.rois;
+const groups = [
+  { title: 'In the paper (Fig. 2a)', items: rois.filter((r) => r.group === 'paper') },
+  { title: 'More examples', items: rois.filter((r) => r.group === 'example') },
+];
+const short = (label: string) => label.replace('Sample ', '').replace('Example ', '');
+---
+<section class="hero wrap" id="top" aria-label="Comparison viewer">
+  <div class="title" data-reveal>
+    <h1>{hero.h1}</h1>
+    <p class="sub muted">{hero.sub}</p>
+  </div>
+
+  <div class="toolbar" data-reveal style="--d: 60ms">
+    <div class="tabs" role="tablist" aria-label="Left image">
+      {leftChoices.map((c, i) => (
+        <button class="pill" role="tab" data-left={c.id} aria-selected={i === 0 ? 'true' : 'false'} title={`Show ${c.label} on the left (key ${i + 1})`}>
+          <span class="dot" style={`background:${c.color}`}></span>{c.label}
+        </button>
+      ))}
+    </div>
+    <div class="seg" role="group" aria-label="Right image">
+      <button data-right="desres" aria-pressed="true">vs Reference</button>
+      <button data-right="original" aria-pressed="false">vs Original</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="stage" id="stage" tabindex="0" aria-label="Comparison of two images of the same region; use the left and right arrow keys to move the divider" data-lenis-prevent data-reveal style="--d: 120ms">
+      <div id="osd" class="osd"></div>
+      <canvas id="overlay" class="overlay" aria-hidden="true"></canvas>
+      <div class="loading" id="loading" aria-hidden="true"></div>
+      <div class="label label-l" id="label-left">Original</div>
+      <div class="label label-r" id="label-right">Reference</div>
+      <div class="handle" id="handle" role="slider" tabindex="0" aria-label="Divider position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span class="knob" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+      <div class="hud">H&amp;E · 40×</div>
+      <div class="scalebar" aria-hidden="true"><span id="scale-text">100 µm</span><i id="scale-bar"></i></div>
+      <div class="zoom">
+        <button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        <button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+        <button id="zoom-home" aria-label="Show the whole region" title="Show the whole region">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <aside class="panel" data-reveal style="--d: 180ms" aria-label="Region and numbers">
+      <div class="groups">
+        {groups.map((g) => (
+          <div class="group">
+            <p class="eyebrow">{g.title}</p>
+            <div class={`thumbs ${g.items.length > 3 ? 'many' : 'few'}`}>
+              {g.items.map((r) => (
+                <button class="thumb" data-roi={r.id} aria-pressed="false" title={`${r.label} · cohort ${r.cohort} · ${r.quartile}`}>
+                  <img src={`${base}thumbs/${r.id}.webp`} alt={`${r.label}, thumbnail`} width="56" height="56" loading="lazy" decoding="async" />
+                  <span>{short(r.label)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="selected" id="roi-line">Sample A · cohort 1 · Q4 (largest colour difference)</p>
+
+      <hr />
+
+      <label class="switch">
+        <input type="checkbox" id="nuclei" />
+        <span class="track" aria-hidden="true"><span></span></span>
+        <span>Show nuclei (CellViT)</span>
+      </label>
+      <p class="small muted note" id="nuclei-note" hidden>Precomputed CellViT output</p>
+
+      <table class="nums num" aria-live="polite">
+        <thead>
+          <tr><th></th><th id="th-left">Original</th><th id="th-right">Reference</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Colour difference from reference (ΔE00)<small>lower = closer</small></th>
+            <td id="de-left">–</td><td id="de-right">–</td>
+          </tr>
+          <tr>
+            <th scope="row">Nucleus agreement with reference (PQ)<small>higher = closer</small></th>
+            <td id="pq-left">–</td><td id="pq-right">–</td>
+          </tr>
+          <tr id="row-nuclei" hidden>
+            <th scope="row">Nuclei found</th>
+            <td id="n-left">–</td><td id="n-right">–</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="compare small" id="compare" hidden></p>
+
+      <div class="spacer" aria-hidden="true"></div>
+      <a class="cta" href="#results" data-scroll>{hero.cta}</a>
+    </aside>
+  </div>
+
+  <script type="application/json" id="rois-data" set:html={JSON.stringify(data)}></script>
+</section>
+
+<style>
+  .hero {
+    --stage-h: clamp(420px, calc(100svh - 252px), 720px);
+    padding-top: 18px;
+    padding-bottom: 32px;
+  }
+  .title h1 {
+    font-size: clamp(24px, 2.6vw, 34px);
+  }
+  .sub {
+    margin-top: 6px;
+    font-size: 15.5px;
+  }
+  .toolbar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .grid {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--stage-h) * 1.3)) minmax(352px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .stage {
+    position: relative;
+    height: var(--stage-h);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--stage);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-stage);
+    user-select: none;
+    -webkit-user-select: none;
+    outline-offset: 3px;
+  }
+  .osd,
+  .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .overlay {
+    pointer-events: none;
+    z-index: 1;
+  }
+  .stage:not(.zoomed) :global(.openseadragon-canvas) {
+    cursor: ew-resize !important;
+  }
+  .stage.zoomed :global(.openseadragon-canvas) {
+    cursor: grab !important;
+  }
+  .loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    width: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: width 0.4s var(--ease), opacity 0.3s;
+    z-index: 4;
+  }
+  .loading.on {
+    opacity: 1;
+    width: 70%;
+  }
+  .label,
+  .hud,
+  .scalebar,
+  .toast {
+    position: absolute;
+    z-index: 3;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.86);
+    border-radius: 999px;
+    padding: 3px 10px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+  .label-l {
+    left: 12px;
+    top: 12px;
+  }
+  .label-r {
+    right: 12px;
+    top: 12px;
+  }
+  .hud {
+    left: 12px;
+    bottom: 12px;
+  }
+  .scalebar {
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scalebar i {
+    display: block;
+    height: 3px;
+    width: 80px;
+    background: var(--text);
+    border-radius: 2px;
+  }
+  .toast {
+    left: 50%;
+    top: 50px;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .toast.on {
+    opacity: 1;
+  }
+  .zoom {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .zoom button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 18px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+    z-index: 2;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .handle::before {
+    content: '';
+    position: absolute;
+    inset: 0 -14px;
+  }
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    display: grid;
+    place-items: center;
+    color: var(--text);
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px 16px;
+    height: var(--stage-h);
+    overflow: auto;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel > * {
+    flex: none;
+  }
+  @container (min-width: 440px) {
+    .groups {
+      display: flex;
+      gap: 22px;
+    }
+    .group + .group {
+      margin-top: 0 !important;
+    }
+    .thumbs.few {
+      grid-template-columns: repeat(3, 48px);
+    }
+    .thumbs.many {
+      grid-template-columns: repeat(5, 48px);
+    }
+    .thumb {
+      width: 48px !important;
+      height: 48px !important;
+    }
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .group + .group {
+    margin-top: 10px;
+  }
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 52px);
+    gap: 8px;
+  }
+  .thumb {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--stage);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.15s, transform 0.15s;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb span {
+    position: absolute;
+    left: 3px;
+    bottom: 3px;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 17px;
+  }
+  .thumb:hover {
+    transform: translateY(-1px);
+  }
+  .thumb[aria-pressed='true'] {
+    outline-color: var(--accent);
+  }
+  .selected {
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 12px 0;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .track {
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #d4d4d8;
+    position: relative;
+    transition: background 0.2s;
+    flex: none;
+  }
+  .track span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s var(--ease);
+  }
+  .switch input:checked + .track {
+    background: #c9a100;
+  }
+  .switch input:checked + .track span {
+    transform: translateX(16px);
+  }
+  .switch input:focus-visible + .track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .note {
+    margin: 4px 0 0 46px;
+  }
+  .nums {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .nums th,
+  .nums td {
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0f2;
+    vertical-align: top;
+  }
+  .nums thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    text-align: right;
+  }
+  .nums tbody th {
+    text-align: left;
+    font-weight: 500;
+    padding-right: 8px;
+  }
+  .nums tbody th small {
+    display: block;
+    color: var(--text-2);
+    font-weight: 400;
+    font-size: 11.5px;
+  }
+  .nums td {
+    text-align: right;
+    font-weight: 600;
+    width: 66px;
+  }
+  .compare {
+    margin-top: 8px;
+    color: var(--text-2);
+  }
+  .compare b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .cta {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 10px;
+    background: var(--text);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    transition: background 0.15s, transform 0.15s var(--ease), box-shadow 0.15s;
+  }
+  .panel > .spacer {
+    flex: 1 0 16px;
+  }
+  .cta:hover {
+    background: #2c2c35;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  }
+  .cta:active {
+    transform: none;
+  }
+  @media (max-width: 980px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .hero {
+      --stage-h: min(78vw, 560px);
+    }
+    .panel {
+      max-height: none;
+      height: auto;
+    }
+    .thumbs.many {
+      grid-template-columns: repeat(auto-fill, 52px);
+    }
+  }
+  @media (max-width: 640px) {
+    .tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .zoom {
+      top: auto;
+      bottom: 44px;
+      transform: none;
+    }
+  }
+</style>

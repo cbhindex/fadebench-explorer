@@ -1,0 +1,14 @@
+# Conda environment of the FadeBench webapp build.
+# Created inside the repository: conda env create -p env/fadebench_webapp -f environment.yml
+name: fadebench_webapp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - nodejs=22
+  - pillow
+  - numpy
+  - pandas
+  - tifffile
+  - imagecodecs
+  - scikit-image

@@ -1,0 +1,283 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { results } from '../content/copy';
+
+const site = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'site.json'), 'utf8'));
+const figTitle = (id: string) => site.figures.find((f: { id: string }) => f.id === id);
+---
+<section class="results" id="results" aria-labelledby="results-h">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <h2 id="results-h">Results</h2>
+      <p class="muted intro">{results.intro}</p>
+      <ol class="how" aria-label="How the benchmark works">
+        {results.how.map((s, i) => (
+          <li style={`--d:${i * 70}ms`} data-reveal>{s}</li>
+        ))}
+        <li class="howfig"><button class="pill action" data-figure="fig1">Fig. 1</button></li>
+      </ol>
+    </div>
+
+    <div class="layout">
+      <div class="steps" id="steps">
+        {results.steps.map((s, i) => (
+          <article class={i === 0 ? 'step active' : 'step'} data-step={s.id} id={`step-${s.id}`} aria-labelledby={`q-${s.id}`}>
+            <p class="eyebrow">{i + 1} · {s.tab}</p>
+            <h3 id={`q-${s.id}`}>{s.question}</h3>
+            <p class="measured muted">{s.measured}</p>
+            {s.quotes.map((q) => <blockquote>“{q}”</blockquote>)}
+            <p class="src small muted">From the paper, {s.section}.</p>
+            <div class="actions">
+              <button class="pill action" data-figure={s.figure}>{figTitle(s.figure)?.name}</button>
+              {s.extraFigure && (
+                <button class="pill action" data-figure={s.extraFigure.id}>{s.extraFigure.label} {figTitle(s.extraFigure.id)?.name}</button>
+              )}
+              {s.id === 'colour' && (
+                <button class="pill action" data-open-roi="sample-a">Open these samples in the viewer</button>
+              )}
+            </div>
+            {s.id === 'synthesis' && <p class="small muted rank">{results.noRanking}</p>}
+          </article>
+        ))}
+      </div>
+
+      <div class="chart-col">
+        <div class="card" id="chart-card" data-lenis-prevent>
+          <div class="levels" role="tablist" aria-label="Level">
+            {results.steps.map((s, i) => (
+              <button class="pill" role="tab" data-level={s.id} aria-selected={i === 0 ? 'true' : 'false'}>{s.tab}</button>
+            ))}
+          </div>
+          <div class="controls">
+            <div class="chips" id="measure-chips" role="group" aria-label="Measure"></div>
+            <div class="seg" id="view-seg" role="group" aria-label="View">
+              <button data-view="all" aria-pressed="true">All WSIs</button>
+              <button data-view="quartile" aria-pressed="false">By quartile</button>
+            </div>
+          </div>
+          <div class="plot" id="plot" role="img" aria-label="Chart of the selected result">
+            <div class="skeleton">Loading the chart…</div>
+          </div>
+          <div class="legend small muted" id="legend"></div>
+          <div class="table-wrap" id="table-wrap" hidden></div>
+          <div class="card-foot small">
+            <button class="pill action" id="toggle-table" aria-expanded="false">Show as table</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .results {
+    padding: 56px 0 40px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(#fff, var(--bg) 320px);
+  }
+  .head h2 {
+    font-size: 28px;
+  }
+  .intro {
+    margin-top: 6px;
+    font-size: 16px;
+    max-width: 720px;
+  }
+  .how {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .how li:not(.howfig) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+  .how li:not(.howfig) {
+    position: relative;
+  }
+  .how li:not(.howfig):not(:nth-last-child(2)) {
+    margin-right: 14px;
+  }
+  .how li:not(.howfig):not(:nth-last-child(2))::after {
+    content: '';
+    position: absolute;
+    right: -15px;
+    top: 50%;
+    width: 14px;
+    height: 1px;
+    background: #b9bbc1;
+  }
+  .howfig {
+    margin-left: 6px;
+  }
+  .actions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .layout {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    gap: 40px;
+  }
+  .step {
+    min-height: 72vh;
+    padding: 24px 0;
+    opacity: 0.38;
+    transition: opacity 0.4s var(--ease);
+  }
+  .step.active {
+    opacity: 1;
+  }
+  .step:last-child {
+    min-height: 60vh;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .step h3 {
+    margin-top: 6px;
+    font-size: 21px;
+  }
+  .measured {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  blockquote {
+    margin: 14px 0 0;
+    padding: 2px 0 2px 14px;
+    border-left: 3px solid var(--accent);
+    font-size: 15px;
+  }
+  .src {
+    margin-top: 12px;
+  }
+  .rank {
+    margin-top: 10px;
+    font-style: italic;
+  }
+  .linkish {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--accent);
+    font-size: inherit;
+  }
+  .linkish:hover {
+    text-decoration: underline;
+  }
+  .chart-col {
+    position: relative;
+  }
+  .card {
+    position: sticky;
+    top: calc(var(--nav-h) + 16px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px 10px;
+    box-shadow: var(--shadow-stage);
+  }
+  .levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .controls {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 34px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chips :global(.pill) {
+    height: 30px;
+    font-size: 12.5px;
+    padding: 0 11px;
+  }
+  .plot {
+    margin-top: 6px;
+    height: clamp(340px, calc(100svh - 300px), 520px);
+  }
+  .skeleton {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    background: #f7f7f8;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .legend {
+    min-height: 20px;
+  }
+  .table-wrap {
+    margin-top: 8px;
+    overflow-x: auto;
+  }
+  .table-wrap :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .table-wrap :global(th),
+  .table-wrap :global(td) {
+    padding: 5px 8px;
+    border-bottom: 1px solid #f0f0f2;
+    text-align: right;
+  }
+  .table-wrap :global(th:first-child),
+  .table-wrap :global(td:first-child) {
+    text-align: left;
+  }
+  .card-foot {
+    padding-top: 6px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  @media (max-width: 980px) {
+    .layout {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 12px;
+    }
+    .card {
+      position: static;
+    }
+    .step {
+      min-height: 0;
+      display: none;
+      opacity: 1;
+      padding: 8px 0;
+    }
+    .step.active {
+      display: block;
+    }
+    .plot {
+      height: 380px;
+    }
+  }
+</style>

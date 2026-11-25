@@ -1,0 +1,71 @@
+{
+  "data_root": "/path/to/the/FadeBench/data/root",
+  "analysis_root": "/path/to/the/analysis/repository",
+  "rois": {
+    "sample-a": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "sample-b": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "sample-c": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-01": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-02": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-03": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-04": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-05": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-06": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-07": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-08": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-09": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    },
+    "example-10": {
+      "slide": "<slide code>",
+      "x": 0,
+      "y": 0
+    }
+  }
+}

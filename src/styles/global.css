@@ -1,0 +1,237 @@
+/* FadeBench webapp: design tokens and base styles (see memory/design_system.md). */
+
+/* Roboto is self-hosted (@fontsource-variable/roboto). Until it has loaded, or if it cannot load,
+   text uses a local Arial-compatible font scaled to Roboto's metrics, so the swap barely moves the layout. */
+@font-face {
+  font-family: 'Roboto Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 100.3%;
+  ascent-override: 92.77%;
+  descent-override: 24.41%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --stage: #efefef;
+  --line: #e4e4e7;
+  --text: #16161a;
+  --text-2: #5c5f66;
+  --accent: #3b3f8f;
+  --nuclei: #ffd60a;
+  --closer: #eaf4ec;
+  --radius: 12px;
+  --shadow-stage: 0 24px 60px -30px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 12px 40px -12px rgba(0, 0, 0, 0.22);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --nav-h: 56px;
+  --gutter: 24px;
+  --max: 1280px;
+  --font: 'Roboto Variable', Roboto, 'Roboto Fallback', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Pills: tabs and chips */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pill:hover {
+  border-color: #c9c9cf;
+}
+
+.pill[aria-pressed='true'],
+.pill[aria-selected='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+.pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Secondary action buttons (open a figure, open an ROI) */
+.pill.action {
+  height: 32px;
+  font-size: 13px;
+  color: var(--accent);
+  border-color: #cfd1e8;
+  background: #f7f7fc;
+}
+
+.pill.action:hover {
+  background: #eceefa;
+  border-color: #b9bce0;
+}
+
+.pill:disabled,
+.pill[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 2px;
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--text);
+  color: #fff;
+}
+
+/* Popovers and dialogs */
+[popover] {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  padding: 18px 20px;
+  color: var(--text);
+  max-width: min(440px, calc(100vw - 32px));
+}
+
+/* Reveal on scroll */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+[data-reveal].in,
+.no-js [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+}

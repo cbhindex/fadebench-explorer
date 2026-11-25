@@ -1,0 +1,154 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { footer } from '../content/copy';
+
+const site = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'site.json'), 'utf8'));
+---
+<footer class="foot">
+  <div class="wrap cols">
+    <div>
+      <p class="brand">FadeBench</p>
+      <p class="muted">{footer.about}</p>
+      <p class="muted">{footer.reference}</p>
+      <p class="ruo">{footer.ruo}</p>
+    </div>
+    <div>
+      <p class="eyebrow">Paper</p>
+      <p class="title">{site.title}</p>
+      <dl>
+        {footer.placeholders.map(([k, v]) => (
+          <div><dt>{k}</dt><dd class="muted">{v}</dd></div>
+        ))}
+      </dl>
+      <p class="small">Contact: <a href={`mailto:${footer.contact}`}>{footer.contact}</a></p>
+      <p class="notices">
+        <a class="pill action" href={`${import.meta.env.BASE_URL}third-party-notices.txt`} target="_blank" rel="noopener">Third-party licences</a>
+      </p>
+    </div>
+    <div>
+      <p class="eyebrow">Authors</p>
+      <p class="authors">
+        {site.authors.map((a: { name: string; affil: number[] }, i: number) => (
+          <span>{a.name}<sup>{a.affil.join(',')}</sup>{i < site.authors.length - 1 ? ', ' : ''}</span>
+        ))}
+      </p>
+      <ol class="affils small muted">
+        {site.affiliations.map((a: { n: number; text: string }) => <li value={a.n}>{a.text}</li>)}
+      </ol>
+    </div>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Figure from the paper">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <img id="lightbox-img" alt="" />
+  <p id="lightbox-title" class="lb-title"></p>
+</dialog>
+
+<script type="application/json" id="figures-data" set:html={JSON.stringify(site.figures)}></script>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 36px 0 40px;
+    margin-top: 24px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 32px;
+    font-size: 13.5px;
+  }
+  .cols p + p {
+    margin-top: 8px;
+  }
+  .brand {
+    font-weight: 650;
+    font-size: 16px;
+  }
+  .ruo {
+    font-weight: 600;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .title {
+    font-weight: 500;
+  }
+  dl {
+    margin: 10px 0;
+  }
+  dl div {
+    display: flex;
+    gap: 8px;
+  }
+  dt {
+    width: 64px;
+    flex: none;
+    font-weight: 500;
+  }
+  .notices {
+    margin-top: 12px !important;
+  }
+  .notices a:hover {
+    text-decoration: none;
+  }
+  dd {
+    margin: 0;
+  }
+  .authors sup {
+    font-size: 9px;
+    margin-left: 1px;
+  }
+  .affils {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+  .lightbox {
+    border: 0;
+    padding: 18px 18px 14px;
+    border-radius: var(--radius);
+    max-width: min(1100px, 94vw);
+    max-height: 94vh;
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+  }
+  .lightbox::backdrop {
+    background: rgba(20, 20, 24, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(94vh - 90px);
+    margin: 0 auto;
+  }
+  .lb-title {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .close {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    border: 0;
+    background: transparent;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--text-2);
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+</style>

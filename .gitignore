@@ -1,0 +1,19 @@
+# Project memory and the local environment are never tracked
+memory/
+env/
+
+# Node packages and build output
+node_modules/
+dist/
+.astro/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Editor and OS files
+.vscode/
+.DS_Store
+
+# Local paths and the identities of the 13 ROIs (slide codes, coordinates): never tracked
+src/pipeline/local_config.json
