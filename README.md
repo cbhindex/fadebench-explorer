@@ -1,5 +1,8 @@
 # FadeBench Explorer
 
+[![FadeBench Explorer](https://img.shields.io/badge/FadeBench-Explorer-3B3F8F)](https://cbhindex.github.io/fadebench-explorer/)
+[![GitHub](https://img.shields.io/badge/GitHub-FadeBench-181717?logo=github)](https://github.com/cbhindex/fadebench)
+
 An interactive, static web page for FadeBench, a dataset of faded archival H&E sections scanned before and after chemical destaining and restaining. Visitors compare the same region before and after restaining, with five colour normalisation methods and the CellViT nucleus outlines, and explore the paper's results at four levels.
 
 The page is at <https://cbhindex.github.io/fadebench-explorer/>.

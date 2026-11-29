@@ -1,4 +1,4 @@
-# Conda environment of the FadeBench webapp build.
+# Conda environment of the FadeBench Explorer build.
 # Created inside the repository: conda env create -p env/fadebench_webapp -f environment.yml
 name: fadebench_webapp
 channels:

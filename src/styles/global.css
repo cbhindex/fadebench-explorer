@@ -1,4 +1,4 @@
-/* FadeBench webapp: design tokens and base styles (see memory/design_system.md). */
+/* FadeBench Explorer: design tokens and base styles (see memory/design_system.md). */
 
 /* Roboto is self-hosted (@fontsource-variable/roboto). Until it has loaded, or if it cannot load,
    text uses a local Arial-compatible font scaled to Roboto's metrics, so the swap barely moves the layout. */
