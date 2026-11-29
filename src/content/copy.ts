@@ -95,16 +95,23 @@ export const results = {
   ] as Step[],
 };
 
+// The paper's analysis code (the FadeBench repository), linked from the navigation and the footer.
+export const codeRepo = {
+  url: 'https://github.com/cbhindex/fadebench',
+  label: 'github.com/cbhindex/fadebench',
+};
+
 export const footer = {
   about: 'FadeBench is a dataset of 97 faded archival H&E sections, each scanned before and after chemical destaining and restaining.',
   ruo: 'Research use only. Not for diagnostic use.',
   reference: 'The reference is a restained section: an experimental reference rather than ground truth.',
-  placeholders: [
+  // [term, text, optional link]
+  rows: [
     ['Preprint', '[available on publication]'],
     ['Data', '[available on publication]'],
-    ['Code', '[available on publication]'],
+    ['Code', codeRepo.label, codeRepo.url],
     ['Licence', 'Code: MIT. Images, figures and data: all rights reserved until the preprint and the dataset are released.'],
-  ],
+  ] as [string, string, string?][],
   contact: 'b.chai@ucl.ac.uk',
 };
 

@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bibtex } from '../content/copy';
+import { bibtex, codeRepo } from '../content/copy';
 
 const base = import.meta.env.BASE_URL;
 const site = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'site.json'), 'utf8'));
@@ -16,7 +16,7 @@ const bib = bibtex(site);
     <nav aria-label="Main">
       <a class="nav-link" href="#results" data-scroll>Results</a>
       <span class="nav-link off" aria-disabled="true" title="Available on publication">Paper</span>
-      <span class="nav-link off" aria-disabled="true" title="Available on publication">Code</span>
+      <a class="nav-link" href={codeRepo.url} target="_blank" rel="noopener">Code</a>
       <span class="nav-link off" aria-disabled="true" title="Available on publication">Data</span>
       <button class="nav-link cite" popovertarget="cite-pop">Cite</button>
     </nav>

@@ -2,6 +2,8 @@
 
 An interactive, static web page for FadeBench, a dataset of faded archival H&E sections scanned before and after chemical destaining and restaining. Visitors compare the same region before and after restaining, with five colour normalisation methods and the CellViT nucleus outlines, and explore the paper's results at four levels.
 
+The paper's analysis code is in the [FadeBench repository](https://github.com/cbhindex/fadebench).
+
 ## Layout
 
 | Path | Content |
@@ -28,6 +30,21 @@ npx astro preview                 # serves dist/ at http://localhost:4321/
 `python -m src.pipeline.verify` re-runs the checks alone: every number against the source tables, nucleus counts against the CellViT output, tile colour fidelity against the source images, and a scan for slide identifiers in shipped files.
 
 For a GitHub Pages project site, build with `BASE_PATH=/<repository>/`.
+
+## Citation
+
+If you use this code or FadeBench, please cite:
+
+```bibtex
+@article{chai2026limits,
+  title={Limits of colour normalisation for naturally faded archival slides revealed by restaining the same sections},
+  author={Chai, Binghao and Mistry, Talisa and Oukrif, Dahmane and Baruch, Daniella and Oumlil, Fatine and Flanagan, Adrienne M. and Rodriguez-Justo, Manuel and Glastonbury, Craig A. and Levine, Adam P.},
+  journal={bioRxiv},
+  pages={2026--12},
+  year={2026},
+  publisher={Cold Spring Harbor Laboratory}
+}
+```
 
 ## Licence
 

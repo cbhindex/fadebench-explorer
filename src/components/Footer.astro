@@ -17,8 +17,8 @@ const site = JSON.parse(readFileSync(join(process.cwd(), 'img', 'data', 'site.js
       <p class="eyebrow">Paper</p>
       <p class="title">{site.title}</p>
       <dl>
-        {footer.placeholders.map(([k, v]) => (
-          <div><dt>{k}</dt><dd class="muted">{v}</dd></div>
+        {footer.rows.map(([k, v, href]) => (
+          <div><dt>{k}</dt><dd class="muted">{href ? <a href={href} target="_blank" rel="noopener">{v}</a> : v}</dd></div>
         ))}
       </dl>
       <p class="small">Contact: <a href={`mailto:${footer.contact}`}>{footer.contact}</a></p>
