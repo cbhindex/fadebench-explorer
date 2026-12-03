@@ -2,9 +2,12 @@
 // (md5 07dbf524b9607af56bb57707629a2e99; line numbers in memory/content.md).
 
 export const meta = {
-  title: 'FadeBench',
+  title: 'FadeBench Explorer: colour normalisation on faded H&E slides',
   description:
     'FadeBench: 97 faded archival H&E sections scanned before and after chemical destaining and restaining. See what colour normalisation does to the same cells.',
+  // Open Graph and X cards (link previews); the image is img/og-image.jpg, made by src/tools/og_image.mjs.
+  siteName: 'FadeBench Explorer',
+  imageAlt: 'The same region of a faded archival H&E slide: the original scan on the left, the destained-restained reference on the right.',
 };
 
 export const hero = {
