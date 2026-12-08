@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Interactive page of the FadeBench dataset: faded archival H&E sections before and after destaining and restaining.",
+  "description": "Interactive page of FadeBench, a benchmarking framework that tests colour normalisation of faded H&E slides against the same sections destained and restained.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

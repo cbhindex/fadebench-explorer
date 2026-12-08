@@ -1,5 +1,5 @@
 {
-  "data_root": "/path/to/the/FadeBench/data/root",
+  "data_root": "/path/to/the/data/root",
   "analysis_root": "/path/to/the/analysis/repository",
   "rois": {
     "sample-a": {
