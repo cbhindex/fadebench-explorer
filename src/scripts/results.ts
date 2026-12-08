@@ -305,7 +305,7 @@ async function start(): Promise<void> {
     const fig = state.level === 'synthesis' ? synthesisFigure(state.measure.synthesis) : dotFigure(state.measure[state.level]);
     const config = {
       displaylogo: false, responsive: true, displayModeBar: 'hover', modeBarButtons: [['toImage']],
-      toImageButtonOptions: { filename: `fadebench-${state.level === 'synthesis' ? 'all-levels-' + state.measure.synthesis : state.measure[state.level]}`, scale: 2 },
+      toImageButtonOptions: { filename: `fadebench-${state.level === 'synthesis' ? 'all-measures-' + state.measure.synthesis : state.measure[state.level]}`, scale: 2 },
     };
     if (first) {
       Plotly.newPlot(plot, fig.data, { ...fig.layout, transition: { duration: 0 } }, config);

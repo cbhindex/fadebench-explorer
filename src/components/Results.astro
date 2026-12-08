@@ -44,7 +44,7 @@ const figTitle = (id: string) => site.figures.find((f: { id: string }) => f.id =
 
       <div class="chart-col">
         <div class="card" id="chart-card" data-lenis-prevent>
-          <div class="levels" role="tablist" aria-label="Level">
+          <div class="levels" role="tablist" aria-label="Step">
             {results.steps.map((s, i) => (
               <button class="pill" role="tab" data-level={s.id} aria-selected={i === 0 ? 'true' : 'false'}>{s.tab}</button>
             ))}
