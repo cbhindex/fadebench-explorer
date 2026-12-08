@@ -19,7 +19,6 @@ const ogImage = pageUrl ? new URL('og-image.jpg', pageUrl).href : `${base}og-ima
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <meta name="theme-color" content="#fafafa" />
-    <meta name="robots" content="noindex" />
     {pageUrl && <link rel="canonical" href={pageUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={meta.siteName} />
