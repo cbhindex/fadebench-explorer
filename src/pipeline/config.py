@@ -1,4 +1,4 @@
-"""Paths, the 13 regions of interest (ROIs), conditions and asset settings.
+"""Paths, the 12 regions of interest (ROIs), conditions and asset settings.
 
 The data root and the analysis repository are read in place and never written. Their locations,
 and the source slide and coordinates of each ROI, are kept out of the repository in the git-ignored
@@ -89,7 +89,12 @@ _ROI_LABELS = [
     ("sample-a", "Sample A", "paper"),
     ("sample-b", "Sample B", "paper"),
     ("sample-c", "Sample C", "paper"),
-] + [(f"example-{i:02d}", f"Example {i}", "example") for i in range(1, 11)]
+]
+# Manual-review examples shown on the page, labelled 1-9 in this order; example-06 is left out (its nuclei are out of
+# focus), and the identifiers stay, so links to the others keep working.
+_EXAMPLES_KEPT = ["example-01", "example-02", "example-03", "example-04", "example-05",
+                  "example-07", "example-08", "example-09", "example-10"]
+_ROI_LABELS += [(rid, f"Example {i}", "example") for i, rid in enumerate(_EXAMPLES_KEPT, start=1)]
 
 
 def _rois() -> list[Roi]:

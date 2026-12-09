@@ -1,4 +1,4 @@
-"""Deep Zoom (DZI) tile pyramids of the 13 ROIs in 7 conditions, and one thumbnail per ROI.
+"""Deep Zoom (DZI) tile pyramids of the 12 ROIs in 7 conditions, and one thumbnail per ROI.
 
 Reads page 0 (3000 x 3000 RGB) of each ROI TIFF on the data drive, read-only, and writes
 img/tiles/<roi>/<condition>.dzi with img/tiles/<roi>/<condition>_files/<level>/<col>_<row>.webp,

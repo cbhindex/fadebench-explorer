@@ -1,7 +1,7 @@
 """Checks every derived asset against its source; exits non-zero on any failure.
 
 1. inputs exist; page 0 of every ROI TIFF is 3000 x 3000 RGB; every tile pyramid is complete
-2. rois.json numbers equal the per-ROI tables (and info.json of the 10 examples within 5e-5)
+2. rois.json numbers equal the per-ROI tables (and info.json of the examples within 5e-5)
 3. nucleus counts equal the CellViT JSON and the decoded contour files
 4. results.json: per-WSI values re-aggregate to every overall estimate within 1e-8; verdicts follow the CIs
 5. image quality of every tile pyramid against its source (8 x 8 block ΔE00, mean-colour shift)

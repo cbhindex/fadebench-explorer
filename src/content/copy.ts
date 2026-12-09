@@ -112,7 +112,7 @@ export const footer = {
   // [term, text, optional link]
   rows: [
     ['Preprint', '[available on publication]'],
-    ['Data', 'The whole-slide images are not publicly available; this page shows 13 example regions.'],
+    ['Data', 'The whole-slide images are not publicly available; this page shows 12 example regions.'],
     ['Code', codeRepo.label, codeRepo.url],
     ['Licence', 'Code: MIT. Images, figures and data: all rights reserved.'],
   ] as [string, string, string?][],

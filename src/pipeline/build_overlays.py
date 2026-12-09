@@ -1,4 +1,4 @@
-"""Nucleus contours of the 13 ROIs in 7 conditions, as compact binary files.
+"""Nucleus contours of the 12 ROIs in 7 conditions, as compact binary files.
 
 Reads the CellViT JSON of each ROI and condition on the data drive, read-only. Every cell with a
 non-empty contour is one nucleus; its contour ((x, y) points in ROI pixels) is simplified with the

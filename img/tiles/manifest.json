@@ -508,69 +508,6 @@
    "pixel_de": 1.4971
   },
   {
-   "roi": "example-06",
-   "condition": "original",
-   "tiles": 59,
-   "quality": 93,
-   "block_de": 0.4014,
-   "mean_shift": 0.0431,
-   "pixel_de": 1.8148
-  },
-  {
-   "roi": "example-06",
-   "condition": "desres",
-   "tiles": 59,
-   "quality": 93,
-   "block_de": 0.4444,
-   "mean_shift": 0.095,
-   "pixel_de": 1.9882
-  },
-  {
-   "roi": "example-06",
-   "condition": "reinhard",
-   "tiles": 59,
-   "quality": 96,
-   "block_de": 0.3776,
-   "mean_shift": 0.1039,
-   "pixel_de": 1.8401
-  },
-  {
-   "roi": "example-06",
-   "condition": "macenko",
-   "tiles": 59,
-   "quality": 90,
-   "block_de": 0.4205,
-   "mean_shift": 0.0575,
-   "pixel_de": 1.7545
-  },
-  {
-   "roi": "example-06",
-   "condition": "vahadane",
-   "tiles": 59,
-   "quality": 90,
-   "block_de": 0.4195,
-   "mean_shift": 0.0551,
-   "pixel_de": 1.7059
-  },
-  {
-   "roi": "example-06",
-   "condition": "pix2pix",
-   "tiles": 59,
-   "quality": 93,
-   "block_de": 0.3794,
-   "mean_shift": 0.0509,
-   "pixel_de": 1.5942
-  },
-  {
-   "roi": "example-06",
-   "condition": "stainnet",
-   "tiles": 59,
-   "quality": 93,
-   "block_de": 0.3827,
-   "mean_shift": 0.0394,
-   "pixel_de": 1.5227
-  },
-  {
    "roi": "example-07",
    "condition": "original",
    "tiles": 59,
